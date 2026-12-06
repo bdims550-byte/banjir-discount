@@ -29,7 +29,8 @@
 <div class="admin-field"><label for="marketplace">Marketplace *</label><select id="marketplace" required><option value="shopee">Shopee</option><option value="lazada">Lazada</option></select></div>
 <div class="admin-field"><label for="category">Kategori</label><select id="category"><option value="">Tanpa kategori</option></select></div>
 <div class="admin-field full"><label for="affiliateUrl">Link afiliasi *</label><input id="affiliateUrl" type="url" required placeholder="https://..."></div>
-<div class="admin-field full"><label for="imageUrl">URL gambar produk</label><input id="imageUrl" type="url" placeholder="https://..."></div>
+<input type="hidden" id="imageUrl">
+<div class="admin-field full"><label for="mediaFiles">Foto & video produk</label><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple><small class="muted">Pilih beberapa foto JPG/PNG/WebP dan video MP4 dari galeri HP. Foto maksimal 10 MB/file, video maksimal 100 MB/file.</small><div id="selectedMedia" class="media-preview-grid"></div><div id="existingMedia" class="media-preview-grid"></div></div>
 <div class="admin-field"><label for="price">Harga saat ini (Rp)</label><input id="price" type="number" min="0" step="1" placeholder="Contoh: 125000"></div>
 <div class="admin-field"><label for="originalPrice">Harga sebelum diskon (Rp)</label><input id="originalPrice" type="number" min="0" step="1" placeholder="Opsional"></div>
 <div class="admin-field full"><label for="description">Deskripsi</label><textarea id="description" maxlength="5000" placeholder="Informasi singkat produk..."></textarea></div>
