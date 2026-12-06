@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#171d2b">
+<title>Admin — BANJIR DISCOUNT</title><link rel="stylesheet" href="styles.css">
+<style>
+.admin-wrap{max-width:1100px;margin:36px auto;padding:0 20px}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.admin-title{font:800 28px var(--display);margin:0}.admin-card{background:#fff;border:1px solid #ececf0;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 8px 24px #171d2b08}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.admin-field{display:flex;flex-direction:column;gap:6px}.admin-field.full{grid-column:1/-1}.admin-field label{font-size:11px;font-weight:700}.admin-field input,.admin-field select,.admin-field textarea{width:100%;border:1px solid #e5e6eb;border-radius:8px;padding:12px;font:12px var(--font);background:#fff}.admin-field textarea{min-height:90px;resize:vertical}.admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.admin-btn{border:0;border-radius:8px;padding:12px 16px;background:#ff6b35;color:#fff;font-weight:800;font-size:11px;cursor:pointer}.admin-btn.secondary{background:#f1f2f5;color:#343946}.admin-btn.danger{background:#fff0ed;color:#b93820}.admin-btn:disabled{opacity:.5}.admin-status{font-size:12px;color:#666;margin:10px 0}.admin-list{display:grid;gap:10px}.admin-product{display:grid;grid-template-columns:64px 1fr auto;gap:13px;align-items:center;border:1px solid #eee;border-radius:10px;padding:10px}.admin-product img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#f5f5f5}.admin-product strong{font-size:12px}.admin-product small{display:block;color:#888;font-size:10px;margin-top:5px}.admin-product .admin-actions{margin:0}.pill{display:inline-block;padding:4px 7px;background:#f1f2f5;border-radius:99px;font-size:9px}.pill.live{background:#e7f7ed;color:#187343}.hidden{display:none!important}.login-box{max-width:420px;margin:70px auto}.muted{color:#8a8e99;font-size:11px;line-height:1.7}@media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.admin-product{grid-template-columns:52px 1fr}.admin-product img{width:52px;height:52px}.admin-product>.admin-actions{grid-column:1/-1}.admin-top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="topline">PANEL PENGELOLAAN <b>BANJIR DISCOUNT</b></div>
+<header><a class="brand" href="index.html"><span class="mark">BD</span><span><strong>BANJIR</strong><small>DISCOUNT</small></span></a><a class="contact" href="index.html">← Lihat Website</a></header>
+<main class="admin-wrap">
+<section id="loginPanel" class="admin-card login-box">
+<label>AREA TERBATAS</label><h1 class="admin-title">Login Admin</h1><p class="muted">Masuk menggunakan email dan password akun admin Supabase kamu.</p>
+<form id="loginForm" class="admin-grid">
+<div class="admin-field full"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+<div class="admin-field full"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+<div class="admin-field full"><button class="admin-btn" type="submit">Masuk ke Dashboard</button></div>
+</form><p id="loginMessage" class="admin-status" role="status"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="admin-top"><div><label>DASHBOARD PENGELOLA</label><h1 class="admin-title">Kelola Produk</h1><p id="adminIdentity" class="muted"></p></div><button id="logoutBtn" class="admin-btn secondary">Keluar</button></div>
+<div class="admin-card"><h2 id="formTitle">Tambah Produk Baru</h2><p class="muted">Isi data sesuai informasi yang benar dari marketplace. Produk berstatus Draft tidak tampil di katalog publik.</p>
+<form id="productForm" class="admin-grid">
+<input type="hidden" id="productId">
+<div class="admin-field full"><label for="name">Nama produk *</label><input id="name" maxlength="180" required placeholder="Contoh: Jas Hujan Ransel Turtle Pack"></div>
+<div class="admin-field"><label for="marketplace">Marketplace *</label><select id="marketplace" required><option value="shopee">Shopee</option><option value="lazada">Lazada</option></select></div>
+<div class="admin-field"><label for="category">Kategori</label><select id="category"><option value="">Tanpa kategori</option></select></div>
+<div class="admin-field full"><label for="affiliateUrl">Link afiliasi *</label><input id="affiliateUrl" type="url" required placeholder="https://..."></div>
+<div class="admin-field full"><label for="imageUrl">URL gambar produk</label><input id="imageUrl" type="url" placeholder="https://..."></div>
+<div class="admin-field"><label for="price">Harga saat ini (Rp)</label><input id="price" type="number" min="0" step="1" placeholder="Contoh: 125000"></div>
+<div class="admin-field"><label for="originalPrice">Harga sebelum diskon (Rp)</label><input id="originalPrice" type="number" min="0" step="1" placeholder="Opsional"></div>
+<div class="admin-field full"><label for="description">Deskripsi</label><textarea id="description" maxlength="5000" placeholder="Informasi singkat produk..."></textarea></div>
+<div class="admin-field"><label for="status">Status publikasi</label><select id="status"><option value="draft">Draft</option><option value="published">Terbitkan</option><option value="archived">Arsip</option></select></div>
+<div class="admin-field"><label for="featured">Tampilkan sebagai pilihan</label><select id="featured"><option value="false">Tidak</option><option value="true">Ya</option></select></div>
+<div class="admin-field full admin-actions"><button class="admin-btn" type="submit" id="saveBtn">Simpan Produk</button><button class="admin-btn secondary" type="button" id="resetBtn">Kosongkan Form</button></div>
+</form><p id="formMessage" class="admin-status" role="status"></p></div>
+<div class="admin-card"><div class="admin-top"><div><h2>Daftar Produk</h2><p class="muted">Produk tersimpan di database Supabase.</p></div><button id="refreshBtn" class="admin-btn secondary">Muat Ulang</button></div><div id="productList" class="admin-list"><p class="muted">Memuat produk...</p></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin.js"></script>
+</body></html>
