@@ -6,7 +6,7 @@
   menu.addEventListener("click",()=>{nav.classList.toggle("open");menu.textContent=nav.classList.contains("open")?"×":"☰";});
   nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
   document.getElementById("year").textContent=new Date().getFullYear();
-  let products=[],activeCategory="";
+  let products=[],activeCategory="",mediaByProduct={};
   const grid=document.getElementById("grid"),count=document.getElementById("count");
   const money=value=>"Rp "+Number(value).toLocaleString("id-ID");
   function safeImage(url){return typeof url==="string"&&/^https?:\/\//i.test(url)?url:"";}
@@ -28,8 +28,21 @@
     const wrap=document.createElement("div");wrap.className="product-grid";
     rows.forEach(p=>{
       const card=document.createElement("article");card.className="product-card";
-      const image=document.createElement("img");image.className="product-image";image.loading="lazy";image.alt=p.name;
-      image.src=safeImage(p.image_url)||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450'%3E%3Crect width='100%25' height='100%25' fill='%23f4f4f4'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23999' font-size='22'%3EBANJIR DISCOUNT%3C/text%3E%3C/svg%3E";
+      const gallery=document.createElement("div");gallery.className="product-gallery";
+      const media=(mediaByProduct[p.id]||[]);
+      if(media.length){
+        media.forEach(item=>{
+          if(item.media_type==="video"){
+            const video=document.createElement("video");video.className="product-image";video.src=safeImage(item.public_url);video.controls=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label","Video "+p.name);gallery.append(video);
+          }else{
+            const image=document.createElement("img");image.className="product-image";image.loading="lazy";image.alt=p.name;image.src=safeImage(item.public_url);gallery.append(image);
+          }
+        });
+      }else{
+        const image=document.createElement("img");image.className="product-image";image.loading="lazy";image.alt=p.name;
+        image.src=safeImage(p.image_url)||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450'%3E%3Crect width='100%25' height='100%25' fill='%23f4f4f4'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23999' font-size='22'%3EBANJIR DISCOUNT%3C/text%3E%3C/svg%3E";
+        gallery.append(image);
+      }
       const body=document.createElement("div");body.className="product-body";
       const badge=document.createElement("span");badge.className="market-badge";badge.textContent=p.marketplace.toUpperCase();
       const name=document.createElement("h3");name.textContent=p.name;
@@ -38,14 +51,20 @@
       const old=document.createElement("small");old.className="product-old";if(p.original_price&&p.original_price>p.price){old.textContent=money(p.original_price);}
       const buy=document.createElement("a");buy.className="product-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat di "+(p.marketplace==="shopee"?"Shopee":"Lazada")+" ↗";
       buy.addEventListener("click",()=>{db.from("product_clicks").insert({product_id:p.id,marketplace:p.marketplace,referrer:document.referrer||null}).then(({error})=>{if(error)console.warn("Click tracking unavailable",error.message);});});
-      body.append(badge,name,desc,price);if(old.textContent)body.append(old);body.append(buy);card.append(image,body);wrap.append(card);
+      body.append(badge,name,desc,price);if(old.textContent)body.append(old);body.append(buy);card.append(gallery,body);wrap.append(card);
     });
     grid.append(wrap);
   }
   async function loadProducts(){
     const {data,error}=await db.from("products").select("id,name,description,image_url,marketplace,affiliate_url,price,original_price,discount_percentage,is_featured,published_at,created_at,category_id").eq("status","published").order("published_at",{ascending:false});
     if(error){count.textContent="Katalog belum tersedia";console.error("Catalog load failed",error.message);return;}
-    products=data||[];render();
+    products=data||[];
+    mediaByProduct={};
+    if(products.length){
+      const {data:media,error:mediaError}=await db.from("product_media").select("id,product_id,media_type,public_url,sort_order,created_at").in("product_id",products.map(p=>p.id)).order("sort_order").order("created_at");
+      if(!mediaError)(media||[]).forEach(item=>{(mediaByProduct[item.product_id] ||= []).push(item);});
+    }
+    render();
   }
   document.getElementById("search").addEventListener("input",render);
   document.getElementById("market").addEventListener("change",render);
