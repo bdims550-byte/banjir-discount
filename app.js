@@ -51,7 +51,23 @@
       const old=document.createElement("small");old.className="product-old";if(p.original_price&&p.original_price>p.price){old.textContent=money(p.original_price);}
       const buy=document.createElement("a");buy.className="product-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat di "+(p.marketplace==="shopee"?"Shopee":"Lazada")+" ↗";
       buy.addEventListener("click",()=>{db.from("product_clicks").insert({product_id:p.id,marketplace:p.marketplace,referrer:document.referrer||null}).then(({error})=>{if(error)console.warn("Click tracking unavailable",error.message);});});
-      body.append(badge,name,desc,price);if(old.textContent)body.append(old);body.append(buy);card.append(gallery,body);wrap.append(card);
+      body.append(badge,name,desc,price);if(old.textContent)body.append(old);
+      const detail=document.createElement("a");detail.className="product-detail-link";detail.href="product.html?id="+encodeURIComponent(p.id);detail.textContent="Detail produk";
+      body.append(detail,buy);
+      const mediaWrap=document.createElement("div");mediaWrap.className="product-media-wrap";mediaWrap.append(gallery);
+      if(gallery.children.length>1){
+        const controls=document.createElement("div");controls.className="gallery-controls";
+        const prev=document.createElement("button");prev.type="button";prev.className="gallery-arrow";prev.setAttribute("aria-label","Gambar sebelumnya");prev.textContent="‹";
+        const next=document.createElement("button");next.type="button";next.className="gallery-arrow";next.setAttribute("aria-label","Gambar berikutnya");next.textContent="›";
+        const dots=document.createElement("div");dots.className="gallery-dots";
+        const update=()=>{const index=Math.max(0,Math.min(gallery.children.length-1,Math.round(gallery.scrollLeft/Math.max(1,gallery.clientWidth))));dots.querySelectorAll("button").forEach((dot,i)=>dot.classList.toggle("active",i===index));};
+        gallery.querySelectorAll(".product-image").forEach((_,i)=>{const dot=document.createElement("button");dot.type="button";dot.className="gallery-dot"+(i===0?" active":"");dot.setAttribute("aria-label","Lihat media "+(i+1));dot.addEventListener("click",()=>gallery.scrollTo({left:i*gallery.clientWidth,behavior:"smooth"}));dots.append(dot);});
+        prev.addEventListener("click",()=>gallery.scrollBy({left:-gallery.clientWidth,behavior:"smooth"}));
+        next.addEventListener("click",()=>gallery.scrollBy({left:gallery.clientWidth,behavior:"smooth"}));
+        gallery.addEventListener("scroll",update,{passive:true});
+        controls.append(prev,dots,next);mediaWrap.append(controls);
+      }
+      card.append(mediaWrap,body);wrap.append(card);
     });
     grid.append(wrap);
   }
