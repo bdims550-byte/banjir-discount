@@ -10,6 +10,51 @@
   const grid=document.getElementById("grid"),count=document.getElementById("count");
   const money=value=>"Rp "+Number(value).toLocaleString("id-ID");
   function safeImage(url){return typeof url==="string"&&/^https?:\/\//i.test(url)?url:"";}
+  function discountOf(p){const d=Number(p.discount_percentage);if(d>0)return Math.round(d);const o=Number(p.original_price),pr=Number(p.price);return o>pr&&pr>0?Math.round((o-pr)/o*100):0;}
+  function renderHeroDeals(){
+    const box=document.getElementById("heroDeals");if(!box)return;
+    const deals=products.filter(p=>discountOf(p)>0).sort((a,b)=>discountOf(b)-discountOf(a)).slice(0,2);
+    if(!deals.length)return;
+    const wrap=document.createElement("div");wrap.className="hero-deals";
+    const title=document.createElement("small");title.className="hero-deals-title";title.textContent="DISKON TERBAIK";
+    const viewport=document.createElement("div");viewport.className="hero-slider";viewport.setAttribute("aria-label","Produk diskon terbaik");
+    const track=document.createElement("div");track.className="hero-track";
+    const slides=deals.map(p=>{
+      const a=document.createElement("a");a.className="deal-slide";a.href="product.html?id="+encodeURIComponent(p.id);
+      const imgBox=document.createElement("div");imgBox.className="deal-slide-img";
+      const m=(mediaByProduct[p.id]||[]).find(x=>x.media_type!=="video");
+      const src=safeImage(m?m.public_url:p.image_url);
+      if(src){const img=document.createElement("img");img.src=src;img.alt=p.name;imgBox.append(img);}
+      const badge=document.createElement("span");badge.className="discount-badge";badge.textContent="-"+discountOf(p)+"%";imgBox.append(badge);
+      const body=document.createElement("div");body.className="deal-slide-body";
+      const name=document.createElement("span");name.className="deal-slide-name";name.textContent=p.name;
+      const price=document.createElement("strong");price.className="deal-slide-price";price.textContent=p.price==null?"Lihat harga":money(p.price);
+      body.append(name,price);
+      if(p.original_price&&p.original_price>p.price){const old=document.createElement("small");old.className="deal-slide-old";old.textContent=money(p.original_price);body.append(old);}
+      a.append(imgBox,body);track.append(a);return a;
+    });
+    viewport.append(track);wrap.append(title,viewport);
+    let index=0,timer=null;const dots=[];
+    const go=i=>{
+      index=(i+deals.length)%deals.length;
+      track.style.transform="translateX(-"+index*100+"%)";
+      slides.forEach((s,n)=>{s.setAttribute("aria-hidden",n===index?"false":"true");s.tabIndex=n===index?0:-1;});
+      dots.forEach((d,n)=>d.classList.toggle("active",n===index));
+    };
+    if(deals.length>1){
+      const dotBox=document.createElement("div");dotBox.className="hero-dots";
+      const stop=()=>{clearInterval(timer);timer=null;};
+      const start=()=>{stop();if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;timer=setInterval(()=>go(index+1),4000);};
+      deals.forEach((_,i)=>{const d=document.createElement("button");d.type="button";d.className="hero-dot";d.setAttribute("aria-label","Lihat produk "+(i+1));d.addEventListener("click",()=>{go(i);start();});dots.push(d);dotBox.append(d);});
+      wrap.append(dotBox);
+      wrap.addEventListener("mouseenter",stop);wrap.addEventListener("mouseleave",start);
+      wrap.addEventListener("focusin",stop);wrap.addEventListener("focusout",start);
+      wrap.addEventListener("touchstart",stop,{passive:true});wrap.addEventListener("touchend",start,{passive:true});
+      document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+      go(0);start();
+    }else{go(0);}
+    box.classList.add("has-deals");box.replaceChildren(wrap);
+  }
   function render(){
     const q=document.getElementById("search").value.trim().toLowerCase();
     const market=document.getElementById("market").value.toLowerCase();
@@ -55,6 +100,7 @@
       const detail=document.createElement("a");detail.className="product-detail-link";detail.href="product.html?id="+encodeURIComponent(p.id);detail.textContent="Detail produk";
       body.append(detail,buy);
       const mediaWrap=document.createElement("div");mediaWrap.className="product-media-wrap";mediaWrap.append(gallery);
+      const pct=discountOf(p);if(pct>0){const dbadge=document.createElement("span");dbadge.className="discount-badge";dbadge.textContent="-"+pct+"%";mediaWrap.append(dbadge);}
       if(gallery.children.length>1){
         const controls=document.createElement("div");controls.className="gallery-controls";
         const prev=document.createElement("button");prev.type="button";prev.className="gallery-arrow";prev.setAttribute("aria-label","Gambar sebelumnya");prev.textContent="‹";
@@ -80,7 +126,7 @@
       const {data:media,error:mediaError}=await db.from("product_media").select("id,product_id,media_type,public_url,sort_order,created_at").in("product_id",products.map(p=>p.id)).order("sort_order").order("created_at");
       if(!mediaError)(media||[]).forEach(item=>{(mediaByProduct[item.product_id] ||= []).push(item);});
     }
-    render();
+    render();renderHeroDeals();
   }
   document.getElementById("search").addEventListener("input",render);
   document.getElementById("market").addEventListener("change",render);
