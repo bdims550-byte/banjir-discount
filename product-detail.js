@@ -8,7 +8,7 @@
   if(menu&&nav)menu.addEventListener("click",()=>{nav.classList.toggle("open");menu.textContent=nav.classList.contains("open")?"×":"☰";});
   const id=new URLSearchParams(location.search).get("id");
   const money=value=>"Rp "+Number(value).toLocaleString("id-ID");
-  const safeImage=url=>typeof url==="string"&&/^https?:\/\//i.test(url)?url:"";
+  const safeImage=url=>typeof url==="string"&&(/^https?:\/\//i.test(url)||/^data:image\/svg\+xml,/i.test(url))?url:"";
   function showState(message){root.innerHTML="";const p=document.createElement("p");p.className="detail-state";p.textContent=message;root.append(p);}
   function addSlider(items,name){
     const wrap=document.createElement("div");wrap.className="detail-gallery-wrap";
