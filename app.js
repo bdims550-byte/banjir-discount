@@ -9,6 +9,8 @@
   let products=[],activeCategory="",mediaByProduct={};
   const grid=document.getElementById("grid"),count=document.getElementById("count");
   const money=value=>"Rp "+Number(value).toLocaleString("id-ID");
+  const MARKETS={shopee:"Shopee",lazada:"Lazada",tokopedia:"Tokopedia",tiktokshop:"TikTok Shop",blibli:"Blibli"};
+  const marketName=key=>MARKETS[key]||String(key||"Marketplace");
   function safeImage(url){return typeof url==="string"&&/^https?:\/\//i.test(url)?url:"";}
   function discountOf(p){const d=Number(p.discount_percentage);if(d>0)return Math.round(d);const o=Number(p.original_price),pr=Number(p.price);return o>pr&&pr>0?Math.round((o-pr)/o*100):0;}
   function renderHeroDeals(){
@@ -89,12 +91,12 @@
         gallery.append(image);
       }
       const body=document.createElement("div");body.className="product-body";
-      const badge=document.createElement("span");badge.className="market-badge";badge.textContent=p.marketplace.toUpperCase();
+      const badge=document.createElement("span");badge.className="market-badge";badge.textContent=marketName(p.marketplace).toUpperCase();
       const name=document.createElement("h3");name.textContent=p.name;
       const desc=document.createElement("p");desc.className="product-desc";desc.textContent=p.description||"Lihat detail dan informasi produk di marketplace.";
       const price=document.createElement("strong");price.className="product-price";price.textContent=p.price==null?"Lihat harga di marketplace":money(p.price);
       const old=document.createElement("small");old.className="product-old";if(p.original_price&&p.original_price>p.price){old.textContent=money(p.original_price);}
-      const buy=document.createElement("a");buy.className="product-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat di "+(p.marketplace==="shopee"?"Shopee":"Lazada")+" ↗";
+      const buy=document.createElement("a");buy.className="product-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat di "+marketName(p.marketplace)+" ↗";
       buy.addEventListener("click",()=>{db.from("product_clicks").insert({product_id:p.id,marketplace:p.marketplace,referrer:document.referrer||null}).then(({error})=>{if(error)console.warn("Click tracking unavailable",error.message);});});
       body.append(badge,name,desc,price);if(old.textContent)body.append(old);
       const detail=document.createElement("a");detail.className="product-detail-link";detail.href="product.html?id="+encodeURIComponent(p.id);detail.textContent="Detail produk";
