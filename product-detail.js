@@ -8,6 +8,8 @@
   if(menu&&nav)menu.addEventListener("click",()=>{nav.classList.toggle("open");menu.textContent=nav.classList.contains("open")?"×":"☰";});
   const id=new URLSearchParams(location.search).get("id");
   const money=value=>"Rp "+Number(value).toLocaleString("id-ID");
+  const MARKETS={shopee:"Shopee",lazada:"Lazada",tokopedia:"Tokopedia",tiktokshop:"TikTok Shop",blibli:"Blibli"};
+  const marketName=key=>MARKETS[key]||String(key||"Marketplace");
   const safeImage=url=>typeof url==="string"&&(/^https?:\/\//i.test(url)||/^data:image\/svg\+xml,/i.test(url))?url:"";
   function showState(message){root.innerHTML="";const p=document.createElement("p");p.className="detail-state";p.textContent=message;root.append(p);}
   function addSlider(items,name){
@@ -43,13 +45,13 @@
     const layout=document.createElement("div");layout.className="detail-layout";
     layout.append(addSlider(items,p.name));
     const info=document.createElement("section");info.className="detail-info";
-    const market=document.createElement("span");market.className="detail-market";market.textContent=(p.marketplace||"Marketplace").toUpperCase();
+    const market=document.createElement("span");market.className="detail-market";market.textContent=marketName(p.marketplace).toUpperCase();
     const title=document.createElement("h1");title.textContent=p.name;
     const price=document.createElement("strong");price.className="detail-price";price.textContent=p.price==null?"Lihat harga di marketplace":money(p.price);
     info.append(market,title,price);
     if(p.original_price&&p.original_price>p.price){const old=document.createElement("div");old.className="detail-old-price";old.textContent=money(p.original_price);info.append(old);}
     const desc=document.createElement("p");desc.className="detail-description";desc.textContent=p.description||"Informasi produk belum tersedia.";info.append(desc);
-    const buy=document.createElement("a");buy.className="detail-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat produk di "+(p.marketplace==="shopee"?"Shopee":"Lazada")+" ↗";
+    const buy=document.createElement("a");buy.className="detail-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat produk di "+marketName(p.marketplace)+" ↗";
     buy.addEventListener("click",()=>{db.from("product_clicks").insert({product_id:p.id,marketplace:p.marketplace,referrer:document.referrer||null}).then(({error})=>{if(error)console.warn("Click tracking unavailable",error.message);});});
     const note=document.createElement("p");note.className="detail-note";note.textContent="Harga, stok, dan promo dapat berubah mengikuti informasi terbaru di marketplace. Tautan ini mungkin merupakan tautan afiliasi.";
     info.append(buy,note);layout.append(info);root.append(layout);
