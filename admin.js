@@ -5,6 +5,8 @@
   const $ = (id) => document.getElementById(id);
   const loginPanel = $("loginPanel"), dashboard = $("dashboard");
   let categories = [], existingMedia = [];
+  const MARKETS = {shopee:"Shopee",lazada:"Lazada",tokopedia:"Tokopedia",tiktokshop:"TikTok Shop",blibli:"Blibli"};
+  const marketName = (key) => MARKETS[key] || String(key || "");
 
   function message(id, text, isError=false) {
     const el=$(id); el.textContent=text; el.style.color=isError?"#b93820":"#187343";
@@ -64,7 +66,7 @@
       img.src=firstImage?.public_url||p.image_url||""; img.onerror=()=>{img.style.visibility="hidden";};
       const info=document.createElement("div");
       const title=document.createElement("strong"); title.textContent=p.name;
-      const meta=document.createElement("small"); meta.textContent=p.marketplace.toUpperCase()+" · "+(p.price==null?"Harga belum diisi":"Rp "+Number(p.price).toLocaleString("id-ID"))+" · "+(mediaByProduct[p.id]||[]).length+" media · ";
+      const meta=document.createElement("small"); meta.textContent=marketName(p.marketplace).toUpperCase()+" · "+(p.price==null?"Harga belum diisi":"Rp "+Number(p.price).toLocaleString("id-ID"))+" · "+(mediaByProduct[p.id]||[]).length+" media · ";
       const badge=document.createElement("span"); badge.className="pill"+(p.status==="published"?" live":""); badge.textContent=p.status;
       meta.append(badge); info.append(title,meta);
       const actions=document.createElement("div"); actions.className="admin-actions";
