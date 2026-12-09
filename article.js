@@ -7,7 +7,8 @@
   document.getElementById("year").textContent = new Date().getFullYear();
   const menu = document.getElementById("menu"), nav = document.getElementById("nav");
   if (menu && nav) menu.addEventListener("click", () => { nav.classList.toggle("open"); menu.textContent = nav.classList.contains("open") ? "×" : "☰"; });
-  const slug = new URLSearchParams(location.search).get("slug");
+  const pathMatch = location.pathname.match(/^\/artikel\/([^/]+)\/?$/);
+  const slug = pathMatch ? decodeURIComponent(pathMatch[1]) : new URLSearchParams(location.search).get("slug");
 
   function showState(text) {
     root.replaceChildren();
