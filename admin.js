@@ -37,6 +37,7 @@
     loginPanel.classList.add("hidden"); dashboard.classList.remove("hidden");
     $("adminIdentity").textContent=(profile.display_name||session.user.email)+" · "+profile.role;
     await loadCategories(); await loadProducts();
+    if(typeof window.initAdminArticles==="function") window.initAdminArticles(client,apiRequest);
   }
   $("loginForm").addEventListener("submit",async(e)=>{
     e.preventDefault(); message("loginMessage","Memeriksa akun...");
