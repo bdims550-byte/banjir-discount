@@ -38,6 +38,7 @@
     $("adminIdentity").textContent=(profile.display_name||session.user.email)+" · "+profile.role;
     await loadCategories(); await loadProducts();
     if(typeof window.initAdminArticles==="function") window.initAdminArticles(client,apiRequest);
+    if(typeof window.initAdminMaintenance==="function") window.initAdminMaintenance(apiRequest);
   }
   $("loginForm").addEventListener("submit",async(e)=>{
     e.preventDefault(); message("loginMessage","Memeriksa akun...");
@@ -129,12 +130,22 @@
   async function deleteProduct(id,name){
     if(!confirm('Hapus produk "'+name+'"? Tindakan ini tidak dapat dibatalkan.'))return;
     const {data:media}=await client.from("product_media").select("*").eq("product_id",id);
+    const files=media||[];
     const {error}=await client.from("products").delete().eq("id",id);
     if(error){message("formMessage","Gagal menghapus: "+error.message,true);return;}
-    for(const item of (media||[])){
-      try{await apiRequest("/api/media",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:id,objectKey:item.object_key})});}catch(_){}
+    let failed=0;
+    for(const item of files){
+      try{
+        const response=await apiRequest("/api/media",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({productId:id,objectKey:item.object_key})});
+        if(!response.ok) failed++;
+      }catch(_){failed++;}
     }
-    message("formMessage","Produk berhasil dihapus."); await loadProducts();
+    if(failed>0){
+      message("formMessage","Produk dihapus, tetapi "+failed+" dari "+files.length+" file gagal dihapus dari penyimpanan. Gunakan tombol \"Periksa File Tidak Terpakai\" di bagian bawah halaman untuk membersihkannya.",true);
+    }else{
+      message("formMessage","Produk dan "+files.length+" file medianya berhasil dihapus.");
+    }
+    await loadProducts();
   }
   function resetForm(){
     $("productForm").reset(); $("productId").value=""; $("formTitle").textContent="Tambah Produk Baru"; $("saveBtn").textContent="Simpan Produk";
