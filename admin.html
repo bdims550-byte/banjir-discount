@@ -57,7 +57,8 @@
 </form><p id="articleMessage" class="admin-status" role="status"></p></div>
 <div class="admin-card"><div class="admin-top"><div><h2>Daftar Artikel</h2><p class="muted">Artikel tersimpan di database Supabase.</p></div><button id="refreshArticlesBtn" class="admin-btn secondary" type="button">Muat Ulang</button></div><div id="articleList" class="admin-list"><p class="muted">Memuat artikel...</p></div></div>
 <div class="admin-card"><div class="admin-top"><div><h2>Daftar Produk</h2><p class="muted">Produk tersimpan di database Supabase.</p></div><button id="refreshBtn" class="admin-btn secondary">Muat Ulang</button></div><div id="productList" class="admin-list"><p class="muted">Memuat produk...</p></div></div>
+<div class="admin-card"><h2>Pemeliharaan Penyimpanan</h2><p class="muted">Periksa dan hapus file foto atau video di Cloudflare R2 yang tidak lagi dipakai produk atau artikel mana pun. File yang diunggah kurang dari 24 jam dilewati. Hanya akun admin yang bisa memakai fitur ini.</p><div class="admin-actions"><button type="button" id="scanMediaBtn" class="admin-btn secondary">Periksa File Tidak Terpakai</button><button type="button" id="purgeMediaBtn" class="admin-btn danger hidden">Hapus File Tidak Terpakai</button></div><p id="maintenanceMessage" class="admin-status" role="status"></p><pre id="maintenanceList" class="muted" style="white-space:pre-wrap;word-break:break-all;margin:0"></pre></div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin-articles.js"></script><script src="admin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin-articles.js"></script><script src="admin-maintenance.js"></script><script src="admin.js"></script>
 </body></html>
