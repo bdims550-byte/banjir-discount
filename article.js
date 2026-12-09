@@ -26,6 +26,13 @@
     String(text || "").replace(/\r\n/g, "\n").split("\n").forEach(raw => {
       const line = raw.trim(); let m;
       if (!line) { flushPara(); list = null; return; }
+      if ((m = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/))) {
+        flushPara(); list = null;
+        const fig = document.createElement("figure"); fig.className = "article-figure";
+        const img = document.createElement("img"); img.src = m[2]; img.alt = m[1]; img.loading = "lazy"; fig.append(img);
+        if (m[1] && m[1] !== "Foto artikel") { const cap = document.createElement("figcaption"); cap.textContent = m[1]; fig.append(cap); }
+        body.append(fig); return;
+      }
       if ((m = line.match(/^(#{2,3})\s+(.*)$/))) { flushPara(); list = null; const h = document.createElement(m[1].length === 2 ? "h2" : "h3"); inline(m[2], h); body.append(h); return; }
       if ((m = line.match(/^[-*]\s+(.*)$/))) { flushPara(); if (!list || list.tagName !== "UL") { list = document.createElement("ul"); body.append(list); } const li = document.createElement("li"); inline(m[1], li); list.append(li); return; }
       if ((m = line.match(/^\d+\.\s+(.*)$/))) { flushPara(); if (!list || list.tagName !== "OL") { list = document.createElement("ol"); body.append(list); } const li = document.createElement("li"); inline(m[1], li); list.append(li); return; }
