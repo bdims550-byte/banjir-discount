@@ -9,7 +9,7 @@
     if (error || !data || !data.length) return;
     const grid = document.createElement("div"); grid.className = "article-grid";
     data.forEach(a => {
-      const card = document.createElement("a"); card.className = "article-card"; card.href = "article.html?slug=" + encodeURIComponent(a.slug);
+      const card = document.createElement("a"); card.className = "article-card"; card.href = "/artikel/" + encodeURIComponent(a.slug);
       const cover = document.createElement("div"); cover.className = "article-cover";
       if (typeof a.cover_image_url === "string" && /^https?:\/\//i.test(a.cover_image_url)) {
         const img = document.createElement("img"); img.src = a.cover_image_url; img.alt = a.title; img.loading = "lazy"; cover.append(img);
