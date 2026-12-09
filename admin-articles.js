@@ -129,7 +129,7 @@
       const edit = document.createElement("button"); edit.type = "button"; edit.className = "admin-btn secondary"; edit.textContent = "Edit"; edit.addEventListener("click", () => editArticle(a.id));
       actions.append(edit);
       if (a.status === "published") {
-        const view = document.createElement("a"); view.className = "admin-btn secondary"; view.textContent = "Lihat"; view.href = "article.html?slug=" + encodeURIComponent(a.slug); view.target = "_blank"; view.rel = "noopener"; view.style.textDecoration = "none"; actions.append(view);
+        const view = document.createElement("a"); view.className = "admin-btn secondary"; view.textContent = "Lihat"; view.href = "/artikel/" + encodeURIComponent(a.slug); view.target = "_blank"; view.rel = "noopener"; view.style.textDecoration = "none"; actions.append(view);
       }
       const del = document.createElement("button"); del.type = "button"; del.className = "admin-btn danger"; del.textContent = "Hapus"; del.addEventListener("click", () => deleteArticle(a));
       actions.append(del);
