@@ -1,0 +1,6 @@
+/* Brand logo in header and footer */
+.brand-logo{display:flex;align-items:center;border-radius:8px}
+.brand-logo img{display:block;height:56px;width:auto}
+.brand-logo:focus-visible{outline:3px solid #ff6b35;outline-offset:3px}
+footer .brand-logo img{height:64px}
+@media(max-width:650px){.brand-logo img{height:46px}footer .brand-logo img{height:56px}}
