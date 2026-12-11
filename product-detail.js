@@ -2,6 +2,23 @@
   const SUPABASE_URL="https://omcrzbucipibswrfryrt.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY="sb_publishable_xef7XOU5kDUuBLx4TgEPjA_C2bJ9jju";
   const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  // keepalive menjaga pencatatan klik saat tautan marketplace langsung dibuka.
+  function trackAffiliateClick(product){
+    const payload={product_id:product.id,marketplace:product.marketplace,referrer:document.referrer||null};
+    fetch(SUPABASE_URL+"/rest/v1/product_clicks",{
+      method:"POST",
+      headers:{
+        apikey:SUPABASE_PUBLISHABLE_KEY,
+        Authorization:"Bearer "+SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type":"application/json",
+        Prefer:"return=minimal"
+      },
+      body:JSON.stringify(payload),
+      keepalive:true
+    }).then(response=>{
+      if(!response.ok)console.warn("Click tracking failed",response.status);
+    }).catch(error=>console.warn("Click tracking unavailable",error));
+  }
   const root=document.getElementById("detail-root");
   document.getElementById("year").textContent=new Date().getFullYear();
   const menu=document.getElementById("menu"),nav=document.getElementById("nav");
@@ -52,7 +69,7 @@
     if(p.original_price&&p.original_price>p.price){const old=document.createElement("div");old.className="detail-old-price";old.textContent=money(p.original_price);info.append(old);}
     const desc=document.createElement("p");desc.className="detail-description";desc.textContent=p.description||"Informasi produk belum tersedia.";info.append(desc);
     const buy=document.createElement("a");buy.className="detail-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat produk di "+marketName(p.marketplace)+" ↗";
-    buy.addEventListener("click",()=>{db.from("product_clicks").insert({product_id:p.id,marketplace:p.marketplace,referrer:document.referrer||null}).then(({error})=>{if(error)console.warn("Click tracking unavailable",error.message);});});
+    buy.addEventListener("click",()=>trackAffiliateClick(p));
     const note=document.createElement("p");note.className="detail-note";note.textContent="Harga, stok, dan promo dapat berubah mengikuti informasi terbaru di marketplace. Tautan ini mungkin merupakan tautan afiliasi.";
     info.append(buy,note);layout.append(info);root.append(layout);
     document.title=p.name+" — BANJIR DISCOUNT";
