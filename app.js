@@ -2,6 +2,28 @@
   const SUPABASE_URL = "https://omcrzbucipibswrfryrt.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xef7XOU5kDUuBLx4TgEPjA_C2bJ9jju";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  // Kirim log klik langsung ke REST API dengan keepalive agar tetap terkirim
+  // ketika browser segera membuka tautan marketplace / meninggalkan halaman.
+  function trackAffiliateClick(product){
+    const payload={
+      product_id:product.id,
+      marketplace:product.marketplace,
+      referrer:document.referrer||null
+    };
+    fetch(SUPABASE_URL+"/rest/v1/product_clicks",{
+      method:"POST",
+      headers:{
+        apikey:SUPABASE_PUBLISHABLE_KEY,
+        Authorization:"Bearer "+SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type":"application/json",
+        Prefer:"return=minimal"
+      },
+      body:JSON.stringify(payload),
+      keepalive:true
+    }).then(response=>{
+      if(!response.ok)console.warn("Click tracking failed",response.status);
+    }).catch(error=>console.warn("Click tracking unavailable",error));
+  }
   const menu=document.getElementById("menu"),nav=document.getElementById("nav");
   menu.addEventListener("click",()=>{nav.classList.toggle("open");menu.textContent=nav.classList.contains("open")?"×":"☰";});
   nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
@@ -97,7 +119,7 @@
       const price=document.createElement("strong");price.className="product-price";price.textContent=p.price==null?"Lihat harga di marketplace":money(p.price);
       const old=document.createElement("small");old.className="product-old";if(p.original_price&&p.original_price>p.price){old.textContent=money(p.original_price);}
       const buy=document.createElement("a");buy.className="product-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat di "+marketName(p.marketplace)+" ↗";
-      buy.addEventListener("click",()=>{db.from("product_clicks").insert({product_id:p.id,marketplace:p.marketplace,referrer:document.referrer||null}).then(({error})=>{if(error)console.warn("Click tracking unavailable",error.message);});});
+      buy.addEventListener("click",()=>trackAffiliateClick(p));
       body.append(badge,name,desc,price);if(old.textContent)body.append(old);
       const detail=document.createElement("a");detail.className="product-detail-link";detail.href="product.html?id="+encodeURIComponent(p.id);detail.textContent="Detail produk";
       body.append(detail,buy);
