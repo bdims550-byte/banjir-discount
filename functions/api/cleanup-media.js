@@ -50,17 +50,20 @@ async function listObjects(bucket) {
 }
 
 async function findOrphans(env, token) {
-  const [objects, media, products, articles] = await Promise.all([
+  const [objects, media, products, articles, banners] = await Promise.all([
     listObjects(env.PRODUCT_MEDIA),
     fetchAll("product_media?select=object_key", token, env),
     fetchAll("products?select=id,image_url", token, env),
-    fetchAll("articles?select=id,content,cover_image_url", token, env)
+    fetchAll("articles?select=id,content,cover_image_url", token, env),
+    fetchAll("banners?select=id,image_url,mobile_image_url", token, env)
   ]);
   const mediaKeys = new Set(media.map((row) => row.object_key).filter(Boolean));
   const productIds = new Set(products.map((row) => row.id));
   const productImages = products.map((row) => row.image_url || "").join("\n");
   const articleIds = new Set(articles.map((row) => row.id));
   const articleText = articles.map((row) => (row.content || "") + "\n" + (row.cover_image_url || "")).join("\n");
+  const bannerIds = new Set(banners.map((row) => row.id));
+  const bannerText = banners.map((row) => (row.image_url || "") + "\n" + (row.mobile_image_url || "")).join("\n");
   const now = Date.now();
   const orphans = [];
   let kept = 0, recent = 0;
@@ -72,6 +75,7 @@ async function findOrphans(env, token) {
     let used;
     if (mediaKeys.has(object.key) || productImages.includes(object.key)) used = true;
     else if (articleIds.has(folderId)) used = articleText.includes(object.key);
+    else if (bannerIds.has(folderId)) used = bannerText.includes(object.key);
     else used = false;
     if (used) { kept++; continue; }
     if (age < MIN_AGE_MS) { recent++; continue; }
