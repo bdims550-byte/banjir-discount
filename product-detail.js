@@ -19,6 +19,27 @@
       if(!response.ok)console.warn("Click tracking failed",response.status);
     }).catch(error=>console.warn("Click tracking unavailable",error));
   }
+  function shareBar(title){
+    const url=location.href;
+    const bar=document.createElement("div");bar.className="article-share";
+    const label=document.createElement("span");label.textContent="Bagikan produk:";bar.append(label);
+    const links=[
+      ["WhatsApp","https://wa.me/?text="+encodeURIComponent(title+" "+url)],
+      ["Facebook","https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)],
+      ["X","https://twitter.com/intent/tweet?text="+encodeURIComponent(title)+"&url="+encodeURIComponent(url)]
+    ];
+    links.forEach(([name,href])=>{
+      const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=name;bar.append(a);
+    });
+    const copy=document.createElement("button");copy.type="button";copy.textContent="Salin tautan";
+    copy.addEventListener("click",async()=>{
+      try{await navigator.clipboard.writeText(url);copy.textContent="Tautan disalin ✓";}
+      catch(_){copy.textContent="Salin manual dari kolom alamat";}
+      setTimeout(()=>{copy.textContent="Salin tautan";},2500);
+    });
+    bar.append(copy);
+    return bar;
+  }
   const root=document.getElementById("detail-root");
   document.getElementById("year").textContent=new Date().getFullYear();
   const menu=document.getElementById("menu"),nav=document.getElementById("nav");
@@ -71,7 +92,7 @@
     const buy=document.createElement("a");buy.className="detail-buy";buy.href=p.affiliate_url;buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="Lihat produk di "+marketName(p.marketplace)+" ↗";
     buy.addEventListener("click",()=>trackAffiliateClick(p));
     const note=document.createElement("p");note.className="detail-note";note.textContent="Harga, stok, dan promo dapat berubah mengikuti informasi terbaru di marketplace. Tautan ini mungkin merupakan tautan afiliasi.";
-    info.append(buy,note);layout.append(info);root.append(layout);
+    info.append(buy,shareBar(p.name),note);layout.append(info);root.append(layout);
     document.title=p.name+" — BANJIR DISCOUNT";
   }
   load().catch(error=>{console.error(error);showState("Terjadi kendala saat memuat produk. Coba muat ulang halaman.");});
