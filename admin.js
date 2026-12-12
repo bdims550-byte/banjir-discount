@@ -38,6 +38,7 @@
     $("adminIdentity").textContent=(profile.display_name||session.user.email)+" · "+profile.role;
     await loadCategories(); await loadProducts();
     if(typeof window.initAdminArticles==="function") window.initAdminArticles(client,apiRequest);
+    if(typeof window.initAdminBanners==="function") window.initAdminBanners(client,apiRequest);
     if(typeof window.initAdminMaintenance==="function") window.initAdminMaintenance(apiRequest);
   }
   $("loginForm").addEventListener("submit",async(e)=>{
